@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Walk 730 · 年經路 — Corame Studio</title>
+  <meta name="description" content="Walk 730 (年經路) is a free, non-commercial two-year bilingual Bible reading app for iOS by Corame Studio." />
+  <style>
+    :root {
+      --canvas: #F4F2EB;
+      --card: #FCFBF7;
+      --elevated: #F1EFE6;
+      --feature: #E4ECE6;
+      --ink: #1E302F;
+      --muted: #5F6D6A;
+      --border: #243A37;
+      --subtle: rgba(36, 58, 55, 0.16);
+      --shadow: rgba(36, 58, 55, 0.18);
+      --ot: #2D6351;
+      --nt: #2F5B78;
+      --flame: #CE723D;
+      --sage: #4F8A7E;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif {
+      font-family: "New York", "Iowan Old Style", Georgia, "Songti TC", serif;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Top Nav */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--ot);
+      color: #FCFBF7;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2.5px 0 var(--shadow);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    nav a:hover { color: var(--ink); }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--elevated);
+      border: 1px solid var(--subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .lang-toggle button.active {
+      background: var(--border);
+      color: #FCFBF7;
+    }
+
+    /* Tactile Editorial Card */
+    .card {
+      background: var(--card);
+      border: 1.4px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 3px 0 var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card.featured {
+      background: var(--feature);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--muted);
+      margin: 0 0 18px;
+      max-width: 64ch;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1.2px solid var(--subtle);
+      color: var(--ink);
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .verse-quote {
+      margin: 0;
+      padding: 14px 16px;
+      background: rgba(252, 251, 247, 0.78);
+      border-left: 3.5px solid var(--ot);
+      border-radius: 0 12px 12px 0;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    .verse-quote cite {
+      display: block;
+      margin-top: 4px;
+      font-style: normal;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .mini-card {
+      background: var(--card);
+      border: 1.3px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2.5px 0 var(--shadow);
+      padding: 18px;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      color: #FCFBF7;
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .list li { margin-bottom: 6px; }
+
+    .legal-box {
+      background: var(--elevated);
+      border: 1px solid var(--subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .legal-box a, .card a {
+      color: var(--nt);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer strong { color: var(--ink); }
+
+    [data-lang="zh"] { display: none; }
+    body.zh [data-lang="en"] { display: none; }
+    body.zh [data-lang="zh"] { display: initial; }
+    body.zh div[data-lang="zh"],
+    body.zh p[data-lang="zh"],
+    body.zh ul[data-lang="zh"],
+    body.zh blockquote[data-lang="zh"] { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">
+        <span class="brand-mark">730</span>
+        <span class="brand-title serif">Walk 730 · 年經路</span>
+      </a>
+      <nav>
+        <a href="#features"><span data-lang="en">Features</span><span data-lang="zh">特色功能</span></a>
+        <a href="#scripture"><span data-lang="en">Scripture</span><span data-lang="zh">聖經譯本</span></a>
+        <a href="#privacy"><span data-lang="en">Privacy</span><span data-lang="zh">隱私政策</span></a>
+        <a href="#support"><span data-lang="en">Support</span><span data-lang="zh">聯絡支援</span></a>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="btn-en" class="active" type="button" onclick="setLang('en')">EN</button>
+          <button id="btn-zh" type="button" onclick="setLang('zh')">繁體中文</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="card featured">
+      <p class="eyebrow">
+        <span data-lang="en">Corame Studio • Personal Christian Ministry</span>
+        <span data-lang="zh">Corame Studio · 以主編程 • 個人福音事工</span>
+      </p>
+      <h1 class="serif">
+        <span data-lang="en">Walk through the whole Bible in two peaceful years.</span>
+        <span data-lang="zh">兩年靜心同行，細讀整本聖經。</span>
+      </h1>
+      <p class="lead" data-lang="en">
+        Walk 730 is a 100% free, non-commercial iOS Bible reading app designed for English, Traditional Chinese, and side-by-side bilingual readers—combining a gentle 7-minute daily Old &amp; New Testament rhythm with thoughtful widgets and reminders.
+      </p>
+      <p class="lead" data-lang="zh">
+        《Walk 730 · 年經路》是一款完全免費、非營利的 iOS 雙語讀經應用程式，專為英文、繁體中文及中英雙語讀者設計。每天約 7 分鐘的舊約與新約讀經節奏，搭配小工具與貼心提醒，陪伴你兩年讀完一整本聖經。
+      </p>
+
+      <div class="pills">
+        <span class="pill"><span class="dot" style="background: var(--ot);"></span><span data-lang="en">100% Free &amp; Non-Commercial</span><span data-lang="zh">完全免費・非營利事工</span></span>
+        <span class="pill"><span class="dot" style="background: var(--nt);"></span><span data-lang="en">English • 繁體中文 • Bilingual</span><span data-lang="zh">英文・繁體中文・雙語對照</span></span>
+        <span class="pill"><span class="dot" style="background: var(--flame);"></span><span data-lang="en">No Ads • No Tracking • No AI</span><span data-lang="zh">無廣告・無追蹤・無 AI</span></span>
+      </div>
+
+      <blockquote class="verse-quote" data-lang="en">
+        “Your word is a lamp to my feet and a light to my path.”
+        <cite>— Psalm 119:105</cite>
+      </blockquote>
+      <blockquote class="verse-quote" data-lang="zh">
+        「你的話是我腳前的燈，是我路上的光。」
+        <cite>— 詩篇 119:105</cite>
+      </blockquote>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="grid">
+      <div class="mini-card">
+        <span class="badge-tag" style="background: var(--ot);">730 Days</span>
+        <h3 class="serif"><span data-lang="en">Daily OT &amp; NT Rhythm</span><span data-lang="zh">每日舊約與新約節奏</span></h3>
+        <p data-lang="en">Follow a balanced two-year plan (4 Story Arcs across 730 days) with clear stepping stones and automatic sync when you read ahead of pace.</p>
+        <p data-lang="zh">依循兩年 730 天四大書卷篇章的均衡進度，支援超前進度自動同步，輕鬆按自己的步伐持續前行。</p>
+      </div>
+
+      <div class="mini-card">
+        <span class="badge-tag" style="background: var(--nt);">Bilingual</span>
+        <h3 class="serif"><span data-lang="en">Calm Editorial Reader</span><span data-lang="zh">靜謐雙語閱讀體驗</span></h3>
+        <p data-lang="en">Switch seamlessly between English, Traditional Chinese (和合本), and parallel bilingual verses with Paper, Warm, and Night reading themes.</p>
+        <p data-lang="zh">自由切換英文、繁體中文（和合本）或中英對照閱讀，提供素紙、古卷、深林三種護眼閱讀主題。</p>
+      </div>
+
+      <div class="mini-card">
+        <span class="badge-tag" style="background: var(--flame);">Reminders</span>
+        <h3 class="serif"><span data-lang="en">Gentle Same-Day Follow-Up</span><span data-lang="zh">貼心同日二次提醒</span></h3>
+        <p data-lang="en">Set your daily reading time plus an optional 6–8 hour follow-up reminder within the same day (12:00 AM – 11:59 PM) if today’s reading isn’t finished yet.</p>
+        <p data-lang="zh">自訂每日讀經時間，並可開啟 6–8 小時後的二次提醒，若當日晚間 11:59 前尚未完成讀經便溫柔提醒你。</p>
+      </div>
+
+      <div class="mini-card">
+        <span class="badge-tag" style="background: var(--sage);">Widgets &amp; Grace</span>
+        <h3 class="serif"><span data-lang="en">Widgets, Grace &amp; Milestones</span><span data-lang="zh">小工具、恩典等級與徽章</span></h3>
+        <p data-lang="en">Home Screen and Lock Screen widgets refresh at midnight and jump straight into today’s passage. Reading ahead boosts your Grace Level and unlocks the Bullet Train milestone.</p>
+        <p data-lang="zh">支援主畫面與鎖定畫面小工具，午夜自動更新並一鍵直達今日經文；超前進度可提升恩典等級並解鎖子彈列車徽章。</p>
+      </div>
+    </section>
+
+    <!-- Scripture Attribution -->
+    <section id="scripture" class="card">
+      <p class="eyebrow"><span data-lang="en">Bible Translations &amp; Attribution</span><span data-lang="zh">聖經譯本與版權聲明</span></p>
+      <h2 class="serif"><span data-lang="en">Scripture Credits</span><span data-lang="zh">譯本來源</span></h2>
+      <ul class="list" data-lang="en">
+        <li><strong>English Standard Version (ESV)</strong> — Fetched on demand via the Crossway ESV API for non-commercial Scripture reading.</li>
+        <li><strong>World English Bible, US Edition (WEBU)</strong> — Public Domain, included for offline reading fallback.</li>
+        <li><strong>Chinese Union Version, Traditional (和合本 繁體)</strong> — Public Domain.</li>
+      </ul>
+      <ul class="list" data-lang="zh">
+        <li><strong>English Standard Version (ESV)</strong> — 透過 Crossway 官方 ESV API 非營利授權即時載入。</li>
+        <li><strong>World English Bible, US Edition (WEBU)</strong> — 公有領域譯本，提供離線閱讀備援。</li>
+        <li><strong>和合本聖經（繁體中文）</strong> — 公有領域譯本。</li>
+      </ul>
+
+      <div class="legal-box">
+        Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved. Visit <a href="https://www.esv.org" target="_blank" rel="noopener noreferrer">esv.org</a>.
+      </div>
+    </section>
+
+    <!-- Privacy Policy -->
+    <section id="privacy" class="card">
+      <p class="eyebrow"><span data-lang="en">Privacy Policy</span><span data-lang="zh">隱私權政策</span></p>
+      <h2 class="serif"><span data-lang="en">Your reading stays private on your device.</span><span data-lang="zh">你的讀經紀錄完全保存在你的裝置上。</span></h2>
+      <p data-lang="en" style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">
+        Effective Date: November 2026 — Walk 730 is built by Corame Studio as a free personal ministry app with privacy by design.
+      </p>
+      <p data-lang="zh" style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">
+        生效日期：2026 年 11 月 — 《Walk 730 · 年經路》由 Corame Studio（以主編程）以非營利事工方式製作，尊重並保護你的隱私。
+      </p>
+      <ul class="list" data-lang="en">
+        <li><strong>No Personal Data Collected:</strong> Walk 730 does not require an account and does not collect, store, or sell your name, email, location, or reading history.</li>
+        <li><strong>Local Storage Only:</strong> Your reading progress, streaks, Grace Level, badges, language, theme, and reminder times are stored locally on your iOS device (and shared privately with your own Home/Lock Screen widgets via iOS App Groups).</li>
+        <li><strong>Local Notifications:</strong> Reading reminders are scheduled locally on your device using Apple’s UserNotifications framework; no push notification servers or device tokens are used.</li>
+        <li><strong>Optional ESV Scripture Requests:</strong> When ESV mode is enabled, the app requests only the current Scripture passage reference from Crossway’s ESV API (<code>api.esv.org</code>). No personal or user-identifying information is transmitted.</li>
+        <li><strong>No Ads or Third-Party Analytics:</strong> Walk 730 contains zero advertising SDKs, analytics trackers, or AI data collection.</li>
+      </ul>
+      <ul class="list" data-lang="zh">
+        <li><strong>不蒐集個人資料：</strong>無需註冊帳號，我們不會蒐集、儲存或販售你的姓名、電子郵件、位置或讀經紀錄。</li>
+        <li><strong>僅儲存於本機：</strong>你的讀經進度、連讀天數、恩典等級、徽章、語言、主題與提醒設定僅保存在你的 iOS 裝置上（並透過 iOS App Group 與你本機的桌面小工具同步）。</li>
+        <li><strong>本機通知提醒：</strong>讀經提醒完全透過 Apple 本機通知系統排程，不經由任何外部推播伺服器。</li>
+        <li><strong>ESV 經文連線查詢：</strong>當啟用 ESV 譯本時，應用程式僅向 Crossway 官方 API（<code>api.esv.org</code>）請求當前章節經文，不傳送任何可識別個人身分的資訊。</li>
+        <li><strong>無廣告與第三方追蹤：</strong>本應用程式不含任何廣告 SDK、分析追蹤器或 AI 資料蒐集。</li>
+      </ul>
+    </section>
+
+    <!-- Support -->
+    <section id="support" class="card">
+      <p class="eyebrow"><span data-lang="en">Support &amp; Ministry</span><span data-lang="zh">意見回饋與支援</span></p>
+      <h2 class="serif"><span data-lang="en">Questions or feedback?</span><span data-lang="zh">有任何建議或問題嗎？</span></h2>
+      <p data-lang="en" style="margin: 0; color: var(--muted); font-size: 14.5px;">
+        Walk 730 is a newly started personal Christian ministry project by <strong>Corame Studio</strong>. If you notice a bug or have a suggestion, please open an issue on our <a href="https://github.com/coramestudio/walk730/issues" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
+      </p>
+      <p data-lang="zh" style="margin: 0; color: var(--muted); font-size: 14.5px;">
+        《Walk 730 · 年經路》是 <strong>Corame Studio（以主編程）</strong>全新起步的個人福音事工專案。若你發現任何問題或有改進建議，歡迎前往我們的 <a href="https://github.com/coramestudio/walk730/issues" target="_blank" rel="noopener noreferrer">GitHub 專案頁面</a>留言回饋。
+      </p>
+    </section>
+
+    <footer>
+      <strong>Walk 730 · 年經路</strong><br />
+      <span data-lang="en">Crafted by Corame Studio • Non-commercial Christian Ministry</span>
+      <span data-lang="zh">Corame Studio · 以主編程 製作 • 非營利基督教事工</span>
+    </footer>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.body.classList.toggle('zh', lang === 'zh');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+    }
+  </script>
+</body>
+</html>
